@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the Gen1 (armv7: MPC Live/One/X/Key) drum-layout patch for a stock MPC 3.10.0 and check it against the user's own copy.
 
-    make_patch_gen1.py <build id: gen1-3.10.0 | gen1-3.11 | force-3.11> <stock /usr/bin/MPC> [-o patched-copy-for-checking]
+    make_patch_gen1.py <build id: gen1-3.10.0 | gen1-3.10.1 | gen1-3.11 | force-3.10.1 | force-3.11> <stock /usr/bin/MPC> [-o patched-copy-for-checking]
 
 The same three changes as the Force patch (../make_patch.py), at the addresses found by structural matching against it:
   1. the one-caller helper "is this the DrumSynth:Multi program?" jumps to a name table matcher;
@@ -22,6 +22,18 @@ BUILDS = {      # id -> addresses (found by port_build.py, control-validated on 
         colour=0x2858740, resume=0x285876c,
         sites=[0x1193600, 0x1194100, 0x11942c0, 0x11954bc, 0x1195550, 0x11958a8],
         code=0x6c7c730, limit=0x6c7d000),      # the zero tail of the R+X segment's last mapped page
+    "gen1-3.10.1": dict(    # the official 3.10.1 release
+        md5="0aed71eeab2c1f37362ccfccf66e6631",
+        helper=0x2896ce0, string=0x4e756b4,
+        colour=0x2896f40, resume=0x2896f6c,
+        sites=[0x11a4610, 0x11a5110, 0x11a52d0, 0x11a64cc, 0x11a6560, 0x11a68b8],
+        code=0x6dcbe60, limit=0x6dcc000),
+    "force-3.10.1": dict(
+        md5="e49823fbc51adc831b1dae4bec482ffa",
+        helper=0x2896908, string=0x4e74f34,
+        colour=0x2896b68, resume=0x2896b94,
+        sites=[0x11a45d0, 0x11a50d0, 0x11a5290, 0x11a648c, 0x11a6520, 0x11a6878],
+        code=0x6dcb5d0, limit=0x6dcbb30),
     "gen1-3.11": dict(      # MPC OS 3.11.0.12 (preview build)
         md5="f008d145f0d2401bc934152e71614ed7",
         helper=0x29269e8, string=0x4f2d234,

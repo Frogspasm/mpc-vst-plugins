@@ -7,7 +7,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "13"
+VERSION = "14"
 
 patch = open(os.path.join(HERE, "mpc-3.9.1.2.patch")).read().splitlines()
 patched_md5 = next(l.split()[1] for l in patch if l.startswith("patched_md5"))
@@ -36,6 +36,8 @@ def arm32(name):
 
 
 sg1_311, pg1_311, dg1_311 = arm32("gen1-3.11")
+sg1_3101, pg1_3101, dg1_3101 = arm32("gen1-3.10.1")
+sf_3101, pf_3101, df_3101 = arm32("force-3.10.1")
 sf_311, pf_311, df_311 = arm32("force-3.11")
 s391, p391, d391 = gen2("3.9.1")
 s310, p310, d310 = gen2("3.10.0")
@@ -54,6 +56,8 @@ out = (tpl.replace("@@PATCH@@", "\n".join(body))
           .replace("@@STOCK_G1_310@@", sg1).replace("@@PATCHED_G1_310@@", pg1).replace("@@PATCH_G1_310@@", dg1)
           .replace("@@STOCK_G1_311@@", sg1_311).replace("@@PATCHED_G1_311@@", pg1_311).replace("@@PATCH_G1_311@@", dg1_311)
           .replace("@@STOCK_F_311@@", sf_311).replace("@@PATCHED_F_311@@", pf_311).replace("@@PATCH_F_311@@", df_311)
+          .replace("@@STOCK_G1_3101@@", sg1_3101).replace("@@PATCHED_G1_3101@@", pg1_3101).replace("@@PATCH_G1_3101@@", dg1_3101)
+          .replace("@@STOCK_F_3101@@", sf_3101).replace("@@PATCHED_F_3101@@", pf_3101).replace("@@PATCH_F_3101@@", df_3101)
           .replace("@@NAMES@@", ", ".join(names))
           .replace("@@COUNT@@", str(len(names)))
           .replace("@@VERSION@@", VERSION))

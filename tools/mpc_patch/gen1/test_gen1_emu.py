@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the patched matcher and colour loop under Unicorn (armv7) against a patched copy made by make_patch_gen1.py -o.
 
-    test_gen1_emu.py <build id: gen1-3.10.0 | gen1-3.11 | force-3.11> <stock MPC> <patched MPC>
+    test_gen1_emu.py <build id: gen1-3.10.0 | gen1-3.10.1 | gen1-3.11 | force-3.10.1 | force-3.11> <stock MPC> <patched MPC>
 """
 import os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

@@ -1,5 +1,5 @@
 #!/bin/sh
-# mpc-drum-pad-patch.sh: give selected plugins MPC's 16-pad DRUM layout on the Force (MPC OS 3.9.1.2 and 3.11), on Gen1 MPCs (3.10.0 and 3.11), and on Gen2
+# mpc-drum-pad-patch.sh: give selected plugins MPC's 16-pad DRUM layout on the Force (MPC OS 3.9.1.2, 3.10.1 and 3.11), on Gen1 MPCs (3.10.0, 3.10.1 and 3.11), and on Gen2
 # devices such as the MPC Live III (aarch64; MPC OS 3.9.1, the 3.10.0 kit, 3.10.1 and 3.11; see "Gen2" below).
 #
 # ADVANCED AND OPT-IN. This changes Akai's factory program, /usr/bin/MPC, on the device. Read the warnings below.
@@ -24,7 +24,7 @@
 #
 # WARNINGS
 #  - It modifies the factory MPC OS. Do it only if you are comfortable with that; you use it at your own risk.
-#  - It works ONLY on the builds it knows (Force MPC OS 3.9.1.2 and 3.11, Gen1 MPC OS 3.10.0 and 3.11, Gen2 3.9.1, 3.10.0, 3.10.1 and 3.11), checked by the exact
+#  - It works ONLY on the builds it knows (Force MPC OS 3.9.1.2, 3.10.1 and 3.11, Gen1 MPC OS 3.10.0, 3.10.1 and 3.11, Gen2 3.9.1, 3.10.0, 3.10.1 and 3.11), checked by the exact
 #    checksum of /usr/bin/MPC. On anything else it refuses.
 #  - A firmware update replaces /usr/bin/MPC and removes the patch. Run this again after updating (it will refuse until
 #    this project supports the new build).
@@ -34,7 +34,7 @@
 #  - Nothing of Akai's is in this file: only the changed bytes and checksums. The device uses its own copy.
 #  - Not affiliated with Akai Professional / inMusic.
 #
-# Version 13. Source and plugin-name table: see the README of the repository this came from.
+# Version 14. Source and plugin-name table: see the README of the repository this came from.
 set -u
 STOCK_MD5=592eebc8e1ce0797dc8c98e7002143b8
 PATCHED_MD5=3cc45deef91cd23efd563bbc3fbeac99
@@ -75,6 +75,33 @@ PATCH_DATA_G1_310='6c7c730 0040a0e3040095e50410a0e17f28a0e31cc09fe50cc08fe03cff2
 11954bc 10
 1195550 10
 11958a8 10'
+# MPC OS 3.10.1 (the official release) on Gen1 and on the Force, same method.
+STOCK_G1_3101=0aed71eeab2c1f37362ccfccf66e6631
+PATCHED_G1_3101=ef7964a58701b8a8d88c01d745da14f1
+PATCH_DATA_G1_3101='6dcbe60 0040a0e3040095e50410a0e17f28a0e31cc09fe50cc08fe03cff2fe1014084e2100054e3f6ffff1a040095e504c09fe50cf08fe0548f97fbd4b0acfb
+6dcbe9c 04402de564108fe20040d1e5000054e30f00000a0230a0e10140d3e401c0d1e40c0054e10400001a000054e3f9ffff1a04409de40100a0e31eff2fe100005ce3f0ffff0a01c0d1e400005ce3fcffff1aecffffea04409de408109fe501108fe004c09fe50cf08fe0b4970afe04bbb8f94d616368696e656472756d204d6f64756c65004d616368696e656d6f64756c6500365736003857380043572d37380039573900385838003958390054522d4d5043004c75636b79204469700000
+2896ce4 00c09fe50cf08fe0ac515304
+2896ce0 002090e5
+2896f40 00c09fe50cf08fe0144f5304
+11a4610 10
+11a5110 10
+11a52d0 10
+11a64cc 10
+11a6560 10
+11a68b8 10'
+STOCK_F_3101=e49823fbc51adc831b1dae4bec482ffa
+PATCHED_F_3101=05a69dbe7893075c27aeff261431b533
+PATCH_DATA_F_3101='6dcb5d0 0040a0e3040095e50410a0e17f28a0e31cc09fe50cc08fe03cff2fe1014084e2100054e3f6ffff1a040095e504c09fe50cf08fe00c9497fb8cb5acfb
+6dcb60c 04402de564108fe20040d1e5000054e30f00000a0230a0e10140d3e401c0d1e40c0054e10400001a000054e3f9ffff1a04409de40100a0e31eff2fe100005ce3f0ffff0a01c0d1e400005ce3fcffff1aecffffea04409de408109fe501108fe004c09fe50cf08fe0c4980afe54c3b8f94d616368696e656472756d204d6f64756c65004d616368696e656d6f64756c6500365736003857380043572d37380039573900385838003958390054522d4d5043004c75636b79204469700000
+289690c 00c09fe50cf08fe0f44c5304
+2896908 002090e5
+2896b68 00c09fe50cf08fe05c4a5304
+11a45d0 10
+11a50d0 10
+11a5290 10
+11a648c 10
+11a6520 10
+11a6878 10'
 # MPC OS 3.11 on Gen1 and on the Force (same method; the code is the same, moved): the preview build 3.11.0.12.
 STOCK_G1_311=f008d145f0d2401bc934152e71614ed7
 PATCHED_G1_311=c5d2650cee2234a069cd627c62a0a746
@@ -106,6 +133,10 @@ pick_build() {   # $1 = md5 of /usr/bin/MPC: switch the globals to the Gen1 / 3.
     case "$1" in
         "$STOCK_G1_310"|"$PATCHED_G1_310"|"$OLD_G1_310") STOCK_MD5=$STOCK_G1_310; PATCHED_MD5=$PATCHED_G1_310; PATCH_DATA=$PATCH_DATA_G1_310
             FULL=$BK/MPC-3.10.0-Gen1.orig; BUILD="Gen1 MPC OS 3.10.0" ;;
+        "$STOCK_G1_3101"|"$PATCHED_G1_3101") STOCK_MD5=$STOCK_G1_3101; PATCHED_MD5=$PATCHED_G1_3101; PATCH_DATA=$PATCH_DATA_G1_3101
+            FULL=$BK/MPC-3.10.1-Gen1.orig; BUILD="Gen1 MPC OS 3.10.1" ;;
+        "$STOCK_F_3101"|"$PATCHED_F_3101") STOCK_MD5=$STOCK_F_3101; PATCHED_MD5=$PATCHED_F_3101; PATCH_DATA=$PATCH_DATA_F_3101
+            FULL=$BK/MPC-3.10.1-Force.orig; BUILD="Force MPC OS 3.10.1" ;;
         "$STOCK_G1_311"|"$PATCHED_G1_311") STOCK_MD5=$STOCK_G1_311; PATCHED_MD5=$PATCHED_G1_311; PATCH_DATA=$PATCH_DATA_G1_311
             FULL=$BK/MPC-3.11-Gen1.orig; BUILD="Gen1 MPC OS 3.11" ;;
         "$STOCK_F_311"|"$PATCHED_F_311") STOCK_MD5=$STOCK_F_311; PATCHED_MD5=$PATCHED_F_311; PATCH_DATA=$PATCH_DATA_F_311
@@ -204,7 +235,7 @@ cmd_status() {
         stock) echo "State: stock $BUILD, not patched." ;;
         patched) echo "State: PATCHED (plugin names: Machinedrum Module, Machinemodule, 6W6, 8W8, CW-78, 9W9, 8X8, 9X9, TR-MPC, Lucky Dip)." ;;
         old-patch) echo "State: patched with an earlier version of this patch (Machinedrum-only, or an older name table); 'install' upgrades it." ;;
-        *) echo "State: not a build this script supports (MPC OS 3.9.1.2 or 3.11 on a Force; Gen1 MPC OS 3.10.0 or 3.11), or a build this script did not make. 'install' will not touch it."
+        *) echo "State: not a build this script supports (MPC OS 3.9.1.2, 3.10.1 or 3.11 on a Force; Gen1 MPC OS 3.10.0, 3.10.1 or 3.11), or a build this script did not make. 'install' will not touch it."
            [ -f "$FULL" ] && echo "       A full backup from an earlier install is in $BK: 'uninstall' can put the stock program back from it (it checks the backup first)."
            newer_os_note ;;
     esac
