@@ -1,5 +1,5 @@
 #!/bin/sh
-# mpc-drum-pad-patch.sh: give selected plugins MPC's 16-pad DRUM layout on the Force (MPC OS 3.9.1.2), on Gen1 MPCs (3.10.0), and on Gen2
+# mpc-drum-pad-patch.sh: give selected plugins MPC's 16-pad DRUM layout on the Force (MPC OS 3.9.1.2 and 3.11), on Gen1 MPCs (3.10.0 and 3.11), and on Gen2
 # devices such as the MPC Live III (aarch64; MPC OS 3.9.1, the 3.10.0 kit, 3.10.1 and 3.11; see "Gen2" below).
 #
 # ADVANCED AND OPT-IN. This changes Akai's factory program, /usr/bin/MPC, on the device. Read the warnings below.
@@ -24,7 +24,7 @@
 #
 # WARNINGS
 #  - It modifies the factory MPC OS. Do it only if you are comfortable with that; you use it at your own risk.
-#  - It works ONLY on the builds it knows (Force / MPC OS 3.9.1.2, Gen1 MPC OS 3.10.0, Gen2 3.9.1, 3.10.0, 3.10.1 and 3.11), checked by the exact
+#  - It works ONLY on the builds it knows (Force MPC OS 3.9.1.2 and 3.11, Gen1 MPC OS 3.10.0 and 3.11, Gen2 3.9.1, 3.10.0, 3.10.1 and 3.11), checked by the exact
 #    checksum of /usr/bin/MPC. On anything else it refuses.
 #  - A firmware update replaces /usr/bin/MPC and removes the patch. Run this again after updating (it will refuse until
 #    this project supports the new build).
@@ -55,19 +55,30 @@ STOCK_G1_310=@@STOCK_G1_310@@
 PATCHED_G1_310=@@PATCHED_G1_310@@
 OLD_G1_310=496c22afe2f57f5c583072a02d754f07   # Gen1 3.10.0 with this patch up to script version 9 (before 8X8 and 9X9)
 PATCH_DATA_G1_310='@@PATCH_G1_310@@'
-pick_build() {   # $1 = md5 of /usr/bin/MPC: switch the globals to the Gen1 build when it is one (else the Force's 3.9.1.2 stay)
+# MPC OS 3.11 on Gen1 and on the Force (same method; the code is the same, moved): the preview build 3.11.0.12.
+STOCK_G1_311=@@STOCK_G1_311@@
+PATCHED_G1_311=@@PATCHED_G1_311@@
+PATCH_DATA_G1_311='@@PATCH_G1_311@@'
+STOCK_F_311=@@STOCK_F_311@@
+PATCHED_F_311=@@PATCHED_F_311@@
+PATCH_DATA_F_311='@@PATCH_F_311@@'
+pick_build() {   # $1 = md5 of /usr/bin/MPC: switch the globals to the Gen1 / 3.11 build when it is one (else the Force's 3.9.1.2 stay)
     case "$1" in
         "$STOCK_G1_310"|"$PATCHED_G1_310"|"$OLD_G1_310") STOCK_MD5=$STOCK_G1_310; PATCHED_MD5=$PATCHED_G1_310; PATCH_DATA=$PATCH_DATA_G1_310
             FULL=$BK/MPC-3.10.0-Gen1.orig; BUILD="Gen1 MPC OS 3.10.0" ;;
+        "$STOCK_G1_311"|"$PATCHED_G1_311") STOCK_MD5=$STOCK_G1_311; PATCHED_MD5=$PATCHED_G1_311; PATCH_DATA=$PATCH_DATA_G1_311
+            FULL=$BK/MPC-3.11-Gen1.orig; BUILD="Gen1 MPC OS 3.11" ;;
+        "$STOCK_F_311"|"$PATCHED_F_311") STOCK_MD5=$STOCK_F_311; PATCHED_MD5=$PATCHED_F_311; PATCH_DATA=$PATCH_DATA_F_311
+            FULL=$BK/MPC-3.11-Force.orig; BUILD="Force MPC OS 3.11" ;;
     esac
 }
 BUILD="MPC OS 3.9.1.2 (Force, Gen1 3.9.1.2)"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 md5() { md5sum "$1" | cut -d' ' -f1; }
-# The MPC OS the running system reports (MPC writes it at start). A newer OS than the newest this script knows for this device (KNOWN_MINOR: 3.10 on the
-# armv7 products, 3.11 on Gen2, set below) is never patched: the checksum gate refuses it anyway; this only says why, with the version the device itself gives.
-KNOWN_MINOR=10
+# The MPC OS the running system reports (MPC writes it at start). A newer OS than the newest this script knows for this device (KNOWN_MINOR: 3.11 on every
+# product now) is never patched: the checksum gate refuses it anyway; this only says why, with the version the device itself gives.
+KNOWN_MINOR=11
 mpc_os_version() { tr -d '\r\n ' < "${MPC_VERSION_FILE:-/tmp/com.akaipro.mpc.version}" 2>/dev/null; }
 newer_os() {
     v=$(mpc_os_version); [ -n "$v" ] || return 1
@@ -153,7 +164,7 @@ cmd_status() {
         stock) echo "State: stock $BUILD, not patched." ;;
         patched) echo "State: PATCHED (plugin names: @@NAMES@@)." ;;
         old-patch) echo "State: patched with an earlier version of this patch (Machinedrum-only, or an older name table); 'install' upgrades it." ;;
-        *) echo "State: not a build this script supports (MPC OS 3.9.1.2 on a Force; Gen1 MPC OS 3.10.0), or a build this script did not make. 'install' will not touch it."
+        *) echo "State: not a build this script supports (MPC OS 3.9.1.2 or 3.11 on a Force; Gen1 MPC OS 3.10.0 or 3.11), or a build this script did not make. 'install' will not touch it."
            [ -f "$FULL" ] && echo "       A full backup from an earlier install is in $BK: 'uninstall' can put the stock program back from it (it checks the backup first)."
            newer_os_note ;;
     esac

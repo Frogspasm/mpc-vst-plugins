@@ -1,5 +1,5 @@
 #!/bin/sh
-# mpc-drum-pad-patch.sh: give selected plugins MPC's 16-pad DRUM layout on the Force (MPC OS 3.9.1.2), on Gen1 MPCs (3.10.0), and on Gen2
+# mpc-drum-pad-patch.sh: give selected plugins MPC's 16-pad DRUM layout on the Force (MPC OS 3.9.1.2 and 3.11), on Gen1 MPCs (3.10.0 and 3.11), and on Gen2
 # devices such as the MPC Live III (aarch64; MPC OS 3.9.1, the 3.10.0 kit, 3.10.1 and 3.11; see "Gen2" below).
 #
 # ADVANCED AND OPT-IN. This changes Akai's factory program, /usr/bin/MPC, on the device. Read the warnings below.
@@ -24,7 +24,7 @@
 #
 # WARNINGS
 #  - It modifies the factory MPC OS. Do it only if you are comfortable with that; you use it at your own risk.
-#  - It works ONLY on the builds it knows (Force / MPC OS 3.9.1.2, Gen1 MPC OS 3.10.0, Gen2 3.9.1, 3.10.0, 3.10.1 and 3.11), checked by the exact
+#  - It works ONLY on the builds it knows (Force MPC OS 3.9.1.2 and 3.11, Gen1 MPC OS 3.10.0 and 3.11, Gen2 3.9.1, 3.10.0, 3.10.1 and 3.11), checked by the exact
 #    checksum of /usr/bin/MPC. On anything else it refuses.
 #  - A firmware update replaces /usr/bin/MPC and removes the patch. Run this again after updating (it will refuse until
 #    this project supports the new build).
@@ -34,7 +34,7 @@
 #  - Nothing of Akai's is in this file: only the changed bytes and checksums. The device uses its own copy.
 #  - Not affiliated with Akai Professional / inMusic.
 #
-# Version 12. Source and plugin-name table: see the README of the repository this came from.
+# Version 13. Source and plugin-name table: see the README of the repository this came from.
 set -u
 STOCK_MD5=592eebc8e1ce0797dc8c98e7002143b8
 PATCHED_MD5=3cc45deef91cd23efd563bbc3fbeac99
@@ -75,19 +75,50 @@ PATCH_DATA_G1_310='6c7c730 0040a0e3040095e50410a0e17f28a0e31cc09fe50cc08fe03cff2
 11954bc 10
 1195550 10
 11958a8 10'
-pick_build() {   # $1 = md5 of /usr/bin/MPC: switch the globals to the Gen1 build when it is one (else the Force's 3.9.1.2 stay)
+# MPC OS 3.11 on Gen1 and on the Force (same method; the code is the same, moved): the preview build 3.11.0.12.
+STOCK_G1_311=f008d145f0d2401bc934152e71614ed7
+PATCHED_G1_311=c5d2650cee2234a069cd627c62a0a746
+PATCH_DATA_G1_311='6f0f7f0 0040a0e3040095e50410a0e17f28a0e31cc09fe50cc08fe03cff2fe1014084e2100054e3f6ffff1a040095e504c09fe50cf08fe06c608bfb4c74a1fb
+6f0f82c 04402de564108fe20040d1e5000054e30f00000a0230a0e10140d3e401c0d1e40c0054e10400001a000054e3f9ffff1a04409de40100a0e31eff2fe100005ce3f0ffff0a01c0d1e400005ce3fcffff1aecffffea04409de408109fe501108fe004c09fe50cf08fe0a4d901fedcf2a5f94d616368696e656472756d204d6f64756c65004d616368696e656d6f64756c6500365736003857380043572d37380039573900385838003958390054522d4d5043004c75636b79204469700000
+29269ec 00c09fe50cf08fe0348e5e04
+29269e8 002090e5
+2926c48 00c09fe50cf08fe09c8b5e04
+11bccf8 10
+11bd7f8 10
+11bd9b8 10
+11bebb4 10
+11bec48 10
+11befa0 10'
+STOCK_F_311=31c4c79b7b72f730cd341231d00baaa9
+PATCHED_F_311=576c8bdb6bd9141b534d164f8eec924e
+PATCH_DATA_F_311='6f0f2f0 0040a0e3040095e50410a0e17f28a0e31cc09fe50cc08fe03cff2fe1014084e2100054e3f6ffff1a040095e504c09fe50cf08fe02c658bfb0c79a1fb
+6f0f32c 04402de564108fe20040d1e5000054e30f00000a0230a0e10140d3e401c0d1e40c0054e10400001a000054e3f9ffff1a04409de40100a0e31eff2fe100005ce3f0ffff0a01c0d1e400005ce3fcffff1aecffffea04409de408109fe501108fe004c09fe50cf08fe024db01fea4f7a5f94d616368696e656472756d204d6f64756c65004d616368696e656d6f64756c6500365736003857380043572d37380039573900385838003958390054522d4d5043004c75636b79204469700000
+29269ac 00c09fe50cf08fe074895e04
+29269a8 002090e5
+2926c08 00c09fe50cf08fe0dc865e04
+11bccc0 10
+11bd7c0 10
+11bd980 10
+11beb7c 10
+11bec10 10
+11bef68 10'
+pick_build() {   # $1 = md5 of /usr/bin/MPC: switch the globals to the Gen1 / 3.11 build when it is one (else the Force's 3.9.1.2 stay)
     case "$1" in
         "$STOCK_G1_310"|"$PATCHED_G1_310"|"$OLD_G1_310") STOCK_MD5=$STOCK_G1_310; PATCHED_MD5=$PATCHED_G1_310; PATCH_DATA=$PATCH_DATA_G1_310
             FULL=$BK/MPC-3.10.0-Gen1.orig; BUILD="Gen1 MPC OS 3.10.0" ;;
+        "$STOCK_G1_311"|"$PATCHED_G1_311") STOCK_MD5=$STOCK_G1_311; PATCHED_MD5=$PATCHED_G1_311; PATCH_DATA=$PATCH_DATA_G1_311
+            FULL=$BK/MPC-3.11-Gen1.orig; BUILD="Gen1 MPC OS 3.11" ;;
+        "$STOCK_F_311"|"$PATCHED_F_311") STOCK_MD5=$STOCK_F_311; PATCHED_MD5=$PATCHED_F_311; PATCH_DATA=$PATCH_DATA_F_311
+            FULL=$BK/MPC-3.11-Force.orig; BUILD="Force MPC OS 3.11" ;;
     esac
 }
 BUILD="MPC OS 3.9.1.2 (Force, Gen1 3.9.1.2)"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 md5() { md5sum "$1" | cut -d' ' -f1; }
-# The MPC OS the running system reports (MPC writes it at start). A newer OS than the newest this script knows for this device (KNOWN_MINOR: 3.10 on the
-# armv7 products, 3.11 on Gen2, set below) is never patched: the checksum gate refuses it anyway; this only says why, with the version the device itself gives.
-KNOWN_MINOR=10
+# The MPC OS the running system reports (MPC writes it at start). A newer OS than the newest this script knows for this device (KNOWN_MINOR: 3.11 on every
+# product now) is never patched: the checksum gate refuses it anyway; this only says why, with the version the device itself gives.
+KNOWN_MINOR=11
 mpc_os_version() { tr -d '\r\n ' < "${MPC_VERSION_FILE:-/tmp/com.akaipro.mpc.version}" 2>/dev/null; }
 newer_os() {
     v=$(mpc_os_version); [ -n "$v" ] || return 1
@@ -173,7 +204,7 @@ cmd_status() {
         stock) echo "State: stock $BUILD, not patched." ;;
         patched) echo "State: PATCHED (plugin names: Machinedrum Module, Machinemodule, 6W6, 8W8, CW-78, 9W9, 8X8, 9X9, TR-MPC, Lucky Dip)." ;;
         old-patch) echo "State: patched with an earlier version of this patch (Machinedrum-only, or an older name table); 'install' upgrades it." ;;
-        *) echo "State: not a build this script supports (MPC OS 3.9.1.2 on a Force; Gen1 MPC OS 3.10.0), or a build this script did not make. 'install' will not touch it."
+        *) echo "State: not a build this script supports (MPC OS 3.9.1.2 or 3.11 on a Force; Gen1 MPC OS 3.10.0 or 3.11), or a build this script did not make. 'install' will not touch it."
            [ -f "$FULL" ] && echo "       A full backup from an earlier install is in $BK: 'uninstall' can put the stock program back from it (it checks the backup first)."
            newer_os_note ;;
     esac
